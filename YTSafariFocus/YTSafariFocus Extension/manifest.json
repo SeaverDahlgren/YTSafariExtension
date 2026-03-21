@@ -1,0 +1,33 @@
+{
+  "name": "YT Safari Focus",
+  "description": "Redirect YouTube home to subscriptions and remove discovery and recommendations.",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "permissions": [
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "shared-config.js",
+        "shared-content.js",
+        "youtube-content.js"
+      ],
+      "css": [
+        "shared-content.css",
+        "youtube.css"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
