@@ -22,6 +22,10 @@
     "/feed/explore",
     "/feed/trending"
   ];
+  const MOBILE_NAV_LABELS = [
+    "home",
+    "shorts"
+  ];
 
   function getHostType() {
     return location.hostname === "m.youtube.com" ? "mobile" : "desktop";
@@ -38,18 +42,55 @@
   }
 
   function hideMobileNavigationAnchor(anchor) {
-    const href = anchor.getAttribute("href") || "";
-    const isDiscoveryLink = MOBILE_DISCOVERY_LINKS.indexOf(href) >= 0 || href.indexOf("/shorts") === 0;
+    const href = (anchor.getAttribute("href") || "").trim();
+    const path = href ? new URL(href, location.origin).pathname : "";
+    const isDiscoveryLink = MOBILE_DISCOVERY_LINKS.indexOf(path) >= 0 || path.indexOf("/shorts") === 0;
 
     if (!isDiscoveryLink) {
       return;
     }
 
+    const inBottomNav = anchor.closest(
+      "ytm-pivot-bar-renderer, ytm-pivot-bar-item-renderer, ytm-navigation-bar-renderer, [role='tablist']"
+    );
+
+    if (!inBottomNav) {
+      return;
+    }
+
     const container = anchor.closest(
-      "ytm-pivot-bar-item-renderer, ytm-navigation-item-renderer, ytm-item-section-renderer, ytm-rich-section-renderer, ytm-section-list-renderer, li, [role='tab'], [role='button'], button"
+      "ytm-pivot-bar-item-renderer, ytm-navigation-item-renderer, [tab-identifier], [role='tab'], [role='button'], button, li"
     );
 
     utils.hideElement(container || anchor);
+  }
+
+  function hideMobileBottomNavNode(node) {
+    const label = [
+      node.getAttribute("aria-label") || "",
+      node.getAttribute("title") || "",
+      node.textContent || ""
+    ].join(" ").trim().toLowerCase();
+
+    if (!MOBILE_NAV_LABELS.some(function matches(value) {
+      return label === value || label.indexOf(value + " ") === 0 || label.indexOf(" " + value) >= 0;
+    })) {
+      return;
+    }
+
+    const inBottomNav = node.closest(
+      "ytm-pivot-bar-renderer, ytm-pivot-bar-item-renderer, ytm-navigation-bar-renderer, [role='tablist']"
+    );
+
+    if (!inBottomNav) {
+      return;
+    }
+
+    const container = node.closest(
+      "ytm-pivot-bar-item-renderer, ytm-navigation-item-renderer, [tab-identifier], [role='tab'], button, li"
+    );
+
+    utils.hideElement(container || node);
   }
 
   function hideMobileDiscoveryUi(route) {
@@ -58,10 +99,12 @@
     }
 
     document.querySelectorAll('a[href], area[href]').forEach(hideMobileNavigationAnchor);
+    document.querySelectorAll(
+      "ytm-pivot-bar-renderer a, ytm-pivot-bar-renderer button, ytm-pivot-bar-item-renderer, ytm-navigation-bar-renderer a, ytm-navigation-bar-renderer button, [role='tablist'] a, [role='tablist'] button, [role='tablist'] [role='tab']"
+    ).forEach(hideMobileBottomNavNode);
 
     [
       "ytm-reel-shelf-renderer",
-      "ytm-rich-shelf-renderer",
       "ytm-rich-section-renderer[is-shorts]",
       "ytm-rich-item-renderer:has(a[href^='/shorts'])",
       "ytm-video-with-context-renderer:has(a[href^='/shorts'])"
@@ -74,8 +117,7 @@
     if (route.pageType === "watch") {
       [
         "ytm-item-section-renderer[section-identifier='related-items']",
-        "ytm-watch-next-secondary-results-renderer",
-        "ytm-rich-shelf-renderer"
+        "ytm-watch-next-secondary-results-renderer"
       ].forEach(function hideSelector(selector) {
         document.querySelectorAll(selector).forEach(function hideNode(node) {
           utils.hideElement(node);

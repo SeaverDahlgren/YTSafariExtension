@@ -65,7 +65,12 @@ html[data-ytfocus-youtube-host="desktop"][data-ytfocus-youtube-page="watch"] ytd
 }
 
 html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-reel-shelf-renderer,
-html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-rich-shelf-renderer,
+html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-pivot-bar-item-renderer:has(a[href="/"]),
+html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-pivot-bar-item-renderer:has(a[href^="/shorts"]),
+html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-pivot-bar-item-renderer:has([aria-label="Home"]),
+html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-pivot-bar-item-renderer:has([aria-label="Shorts"]),
+html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-pivot-bar-item-renderer:has([title="Home"]),
+html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-pivot-bar-item-renderer:has([title="Shorts"]),
 html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-rich-item-renderer:has(a[href^="/shorts"]),
 html[data-ytfocus-youtube-host="mobile"][data-ytfocus-youtube-page] ytm-video-with-context-renderer:has(a[href^="/shorts"]) {
   display: none !important;
